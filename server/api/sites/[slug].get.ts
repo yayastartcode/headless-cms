@@ -5,27 +5,15 @@ import { getCached, setCache } from '~/server/utils/cache'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
-  if (!slug) {
-    throw createError({ statusCode: 400, message: 'Slug is required' })
-  }
-  
+  if (!slug) throw createError({ statusCode: 400, message: 'Slug is required' })
+
   const cacheKey = `cms:sites:${slug}`
-  
-  // Try cache first
   const cached = await getCached<typeof sites.$inferSelect>(cacheKey)
-  if (cached) {
-    return cached
-  }
-  
-  // Query database
+  if (cached) return cached
+
   const [site] = await db.select().from(sites).where(eq(sites.slug, slug)).limit(1)
-  
-  if (!site) {
-    throw createError({ statusCode: 404, message: 'Site not found' })
-  }
-  
-  // Cache for 300 seconds
+  if (!site) throw createError({ statusCode: 404, message: 'Site not found' })
+
   await setCache(cacheKey, site, 300)
-  
   return site
 })

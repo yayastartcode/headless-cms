@@ -13,6 +13,10 @@ export default defineNuxtConfig({
     }
   },
   
+  routeRules: {
+    '/api/**': { ssr: false }
+  },
+  
   nitro: {
     experimental: {
       database: true

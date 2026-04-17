@@ -4,18 +4,12 @@ import { getCached, setCache } from '~/server/utils/cache'
 
 export default defineEventHandler(async (event) => {
   const cacheKey = 'cms:sites:all'
-  
-  // Try cache first
+
   const cached = await getCached<typeof sites.$inferSelect[]>(cacheKey)
-  if (cached) {
-    return cached
-  }
-  
-  // Query database
+  if (cached) return cached
+
   const result = await db.select().from(sites).orderBy(sites.createdAt)
-  
-  // Cache for 60 seconds
   await setCache(cacheKey, result, 60)
-  
+
   return result
 })

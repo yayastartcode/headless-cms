@@ -41,8 +41,8 @@ const siteSlug = route.params.slug as string
 const contentTypeSlug = route.params.contentType as string
 const contentId = route.params.id as string
 
-const { data: allContents } = await useFetch(`/api/sites/${siteSlug}/${contentTypeSlug}`)
-const content = computed(() => allContents.value?.find((c: any) => c.id === contentId))
+const { data: allContents } = await useFetch(`/api/contents/${siteSlug}/${contentTypeSlug}`)
+const content = computed(() => (allContents.value as any[])?.find((c: any) => c.id === contentId))
 
 const updating = ref(false)
 const bodyJson = ref(JSON.stringify(content.value?.body || {}, null, 2))
@@ -72,7 +72,7 @@ async function updateContent() {
   updating.value = true
   try {
     const body = JSON.parse(bodyJson.value)
-    await $fetch(`/api/sites/${siteSlug}/${contentTypeSlug}/${content.value.slug}`, {
+    await $fetch(`/api/contents/${siteSlug}/${contentTypeSlug}/${content.value.slug}`, {
       method: 'PUT',
       body: {
         ...editContent.value,

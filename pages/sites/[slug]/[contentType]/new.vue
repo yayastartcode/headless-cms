@@ -59,7 +59,7 @@ async function createContent() {
   creating.value = true
   try {
     const body = JSON.parse(bodyJson.value)
-    await $fetch(`/api/sites/${siteSlug}/${contentTypeSlug}`, {
+    await $fetch(`/api/contents/${siteSlug}/${contentTypeSlug}`, {
       method: 'POST',
       body: {
         ...newContent.value,

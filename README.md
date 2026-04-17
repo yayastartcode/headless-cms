@@ -47,19 +47,19 @@ npm run dev
 ### Content Types
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/sites/:siteSlug/content-types` | List content types |
-| POST | `/api/sites/:siteSlug/content-types` | Create content type |
-| PUT | `/api/sites/:siteSlug/content-types/:slug` | Update content type |
-| DELETE | `/api/sites/:siteSlug/content-types/:slug` | Delete content type |
+| GET | `/api/content-types/:siteSlug` | List content types |
+| POST | `/api/content-types/:siteSlug` | Create content type |
+| PUT | `/api/content-types/:siteSlug/:ctSlug` | Update content type |
+| DELETE | `/api/content-types/:siteSlug/:ctSlug` | Delete content type |
 
 ### Contents
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/sites/:siteSlug/:contentTypeSlug` | List contents (paginated) |
-| POST | `/api/sites/:siteSlug/:contentTypeSlug` | Create content |
-| GET | `/api/sites/:siteSlug/:contentTypeSlug/:slug` | Get single content |
-| PUT | `/api/sites/:siteSlug/:contentTypeSlug/:slug` | Update content |
-| DELETE | `/api/sites/:siteSlug/:contentTypeSlug/:slug` | Delete content |
+| GET | `/api/contents/:siteSlug/:contentTypeSlug` | List contents (paginated) |
+| POST | `/api/contents/:siteSlug/:contentTypeSlug` | Create content |
+| GET | `/api/contents/:siteSlug/:contentTypeSlug/:slug` | Get single content |
+| PUT | `/api/contents/:siteSlug/:contentTypeSlug/:slug` | Update content |
+| DELETE | `/api/contents/:siteSlug/:contentTypeSlug/:slug` | Delete content |
 
 ### Pagination
 

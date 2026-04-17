@@ -7,39 +7,21 @@ export default defineEventHandler(async (event) => {
   const siteSlug = getRouterParam(event, 'siteSlug')
   const contentTypeSlug = getRouterParam(event, 'contentTypeSlug')
   const slug = getRouterParam(event, 'slug')
-  
-  if (!siteSlug || !contentTypeSlug || !slug) {
-    throw createError({ statusCode: 400, message: 'All slugs are required' })
-  }
-  
+  if (!siteSlug || !contentTypeSlug || !slug) throw createError({ statusCode: 400, message: 'All slugs are required' })
+
   const cacheKey = `cms:${siteSlug}:${contentTypeSlug}:${slug}`
-  
-  // Try cache first
-  const cached = await getCached<typeof contents.$inferSelect>(cacheKey)
-  if (cached) {
-    return cached
-  }
-  
-  // Get site
+  const cached = await getCached<any>(cacheKey)
+  if (cached) return cached
+
   const [site] = await db.select().from(sites).where(eq(sites.slug, siteSlug)).limit(1)
-  if (!site) {
-    throw createError({ statusCode: 404, message: 'Site not found' })
-  }
-  
-  // Get content type
+  if (!site) throw createError({ statusCode: 404, message: 'Site not found' })
+
   const [contentType] = await db.select()
     .from(contentTypes)
-    .where(and(
-      eq(contentTypes.siteId, site.id),
-      eq(contentTypes.slug, contentTypeSlug)
-    ))
+    .where(and(eq(contentTypes.siteId, site.id), eq(contentTypes.slug, contentTypeSlug)))
     .limit(1)
-  
-  if (!contentType) {
-    throw createError({ statusCode: 404, message: 'Content type not found' })
-  }
-  
-  // Query content
+  if (!contentType) throw createError({ statusCode: 404, message: 'Content type not found' })
+
   const [content] = await db.select()
     .from(contents)
     .where(and(
@@ -48,13 +30,8 @@ export default defineEventHandler(async (event) => {
       eq(contents.slug, slug)
     ))
     .limit(1)
-  
-  if (!content) {
-    throw createError({ statusCode: 404, message: 'Content not found' })
-  }
-  
-  // Cache for 300 seconds
+  if (!content) throw createError({ statusCode: 404, message: 'Content not found' })
+
   await setCache(cacheKey, content, 300)
-  
   return content
 })

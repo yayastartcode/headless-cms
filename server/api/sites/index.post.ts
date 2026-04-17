@@ -11,19 +11,27 @@ const createSiteSchema = z.object({
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
-  
-  // Validate input
-  const parsed = createSiteSchema.parse(body)
-  
-  // Insert site
-  const [site] = await db.insert(sites).values({
-    name: parsed.name,
-    slug: parsed.slug,
-    description: parsed.description || null
-  }).returning()
-  
-  // Invalidate cache
-  await invalidateCache('cms:sites:*')
-  
-  return site
+
+  const result = createSiteSchema.safeParse(body)
+  if (!result.success) {
+    throw createError({ statusCode: 400, message: result.error.issues.map(i => i.message).join(', ') })
+  }
+
+  const parsed = result.data
+
+  try {
+    const [site] = await db.insert(sites).values({
+      name: parsed.name,
+      slug: parsed.slug,
+      description: parsed.description || null
+    }).returning()
+
+    await invalidateCache('cms:sites:*')
+    return site
+  } catch (err: any) {
+    if (err.code === '23505') {
+      throw createError({ statusCode: 409, message: 'Site with this slug already exists' })
+    }
+    throw err
+  }
 })

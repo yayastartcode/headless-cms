@@ -11,39 +11,22 @@ const updateContentTypeSchema = z.object({
 
 export default defineEventHandler(async (event) => {
   const siteSlug = getRouterParam(event, 'siteSlug')
-  const slug = getRouterParam(event, 'slug')
-  
-  if (!siteSlug || !slug) {
-    throw createError({ statusCode: 400, message: 'Site slug and content type slug are required' })
-  }
-  
+  const ctSlug = getRouterParam(event, 'ctSlug')
+  if (!siteSlug || !ctSlug) throw createError({ statusCode: 400, message: 'Site slug and content type slug are required' })
+
   const body = await readBody(event)
   const parsed = updateContentTypeSchema.parse(body)
-  
-  // Get site
+
   const [site] = await db.select().from(sites).where(eq(sites.slug, siteSlug)).limit(1)
-  if (!site) {
-    throw createError({ statusCode: 404, message: 'Site not found' })
-  }
-  
-  // Update content type
+  if (!site) throw createError({ statusCode: 404, message: 'Site not found' })
+
   const [contentType] = await db.update(contentTypes)
-    .set({
-      ...parsed,
-      updatedAt: new Date()
-    })
-    .where(and(
-      eq(contentTypes.siteId, site.id),
-      eq(contentTypes.slug, slug)
-    ))
+    .set({ ...parsed, updatedAt: new Date() })
+    .where(and(eq(contentTypes.siteId, site.id), eq(contentTypes.slug, ctSlug)))
     .returning()
-  
-  if (!contentType) {
-    throw createError({ statusCode: 404, message: 'Content type not found' })
-  }
-  
-  // Invalidate cache
+
+  if (!contentType) throw createError({ statusCode: 404, message: 'Content type not found' })
+
   await invalidateCache(`cms:${siteSlug}:*`)
-  
   return contentType
 })

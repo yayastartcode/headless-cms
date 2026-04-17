@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="mb-8">
         <UButton :to="`/sites/${siteSlug}`" variant="soft" size="sm" class="mb-4">← Back to Site</UButton>
-        <h1 class="text-3xl font-bold text-gray-900">{{ contentType?.name }} Contents</h1>
+        <h1 class="text-3xl font-bold text-gray-900">{{ contentType?.name || contentTypeSlug }} Contents</h1>
       </div>
 
       <div class="mb-8 flex items-center justify-between">
@@ -42,10 +42,10 @@ const route = useRoute()
 const siteSlug = route.params.slug as string
 const contentTypeSlug = route.params.contentType as string
 
-const { data: contentTypes } = await useFetch(`/api/sites/${siteSlug}/content-types`)
-const contentType = computed(() => contentTypes.value?.find((ct: any) => ct.slug === contentTypeSlug))
+const { data: allContentTypes } = await useFetch(`/api/content-types/${siteSlug}`, { default: () => [] })
+const contentType = computed(() => (allContentTypes.value as any[])?.find((ct: any) => ct.slug === contentTypeSlug))
 
-const { data: contents, refresh } = await useFetch(`/api/sites/${siteSlug}/${contentTypeSlug}`, { default: () => [] })
+const { data: contents, refresh } = await useFetch(`/api/contents/${siteSlug}/${contentTypeSlug}`, { default: () => [] })
 
 function statusColor(status: string) {
   const colors: Record<string, string> = {
@@ -60,7 +60,7 @@ async function deleteContent(slug: string) {
   if (!confirm('Are you sure you want to delete this content?')) return
   
   try {
-    await $fetch(`/api/sites/${siteSlug}/${contentTypeSlug}/${slug}`, { method: 'DELETE' })
+    await $fetch(`/api/contents/${siteSlug}/${contentTypeSlug}/${slug}`, { method: 'DELETE' })
     await refresh()
   } catch (error) {
     console.error('Failed to delete content:', error)

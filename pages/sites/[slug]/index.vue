@@ -61,7 +61,7 @@ const route = useRoute()
 const slug = route.params.slug as string
 
 const { data: site } = await useFetch(`/api/sites/${slug}`)
-const { data: contentTypes, refresh } = await useFetch(`/api/sites/${slug}/content-types`, { default: () => [] })
+const { data: contentTypes, refresh } = await useFetch(`/api/content-types/${slug}`, { default: () => [] })
 
 const showCreateModal = ref(false)
 const creating = ref(false)
@@ -76,7 +76,7 @@ async function createContentType() {
   creating.value = true
   try {
     const schema = JSON.parse(schemaJson.value)
-    await $fetch(`/api/sites/${slug}/content-types`, {
+    await $fetch(`/api/content-types/${slug}`, {
       method: 'POST',
       body: {
         ...newContentType.value,
@@ -98,7 +98,7 @@ async function deleteContentType(ctSlug: string) {
   if (!confirm('Are you sure you want to delete this content type?')) return
   
   try {
-    await $fetch(`/api/sites/${slug}/content-types/${ctSlug}`, { method: 'DELETE' })
+    await $fetch(`/api/content-types/${slug}/${ctSlug}`, { method: 'DELETE' })
     await refresh()
   } catch (error) {
     console.error('Failed to delete content type:', error)

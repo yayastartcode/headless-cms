@@ -15,43 +15,23 @@ export default defineEventHandler(async (event) => {
   const siteSlug = getRouterParam(event, 'siteSlug')
   const contentTypeSlug = getRouterParam(event, 'contentTypeSlug')
   const slug = getRouterParam(event, 'slug')
-  
-  if (!siteSlug || !contentTypeSlug || !slug) {
-    throw createError({ statusCode: 400, message: 'All slugs are required' })
-  }
-  
+  if (!siteSlug || !contentTypeSlug || !slug) throw createError({ statusCode: 400, message: 'All slugs are required' })
+
   const body = await readBody(event)
   const parsed = updateContentSchema.parse(body)
-  
-  // Get site
+
   const [site] = await db.select().from(sites).where(eq(sites.slug, siteSlug)).limit(1)
-  if (!site) {
-    throw createError({ statusCode: 404, message: 'Site not found' })
-  }
-  
-  // Get content type
+  if (!site) throw createError({ statusCode: 404, message: 'Site not found' })
+
   const [contentType] = await db.select()
     .from(contentTypes)
-    .where(and(
-      eq(contentTypes.siteId, site.id),
-      eq(contentTypes.slug, contentTypeSlug)
-    ))
+    .where(and(eq(contentTypes.siteId, site.id), eq(contentTypes.slug, contentTypeSlug)))
     .limit(1)
-  
-  if (!contentType) {
-    throw createError({ statusCode: 404, message: 'Content type not found' })
-  }
-  
-  // Update content
-  const updateData: any = {
-    ...parsed,
-    updatedAt: new Date()
-  }
-  
-  if (parsed.publishedAt) {
-    updateData.publishedAt = new Date(parsed.publishedAt)
-  }
-  
+  if (!contentType) throw createError({ statusCode: 404, message: 'Content type not found' })
+
+  const updateData: any = { ...parsed, updatedAt: new Date() }
+  if (parsed.publishedAt) updateData.publishedAt = new Date(parsed.publishedAt)
+
   const [content] = await db.update(contents)
     .set(updateData)
     .where(and(
@@ -60,13 +40,9 @@ export default defineEventHandler(async (event) => {
       eq(contents.slug, slug)
     ))
     .returning()
-  
-  if (!content) {
-    throw createError({ statusCode: 404, message: 'Content not found' })
-  }
-  
-  // Invalidate cache
+
+  if (!content) throw createError({ statusCode: 404, message: 'Content not found' })
+
   await invalidateCache(`cms:${siteSlug}:${contentTypeSlug}:*`)
-  
   return content
 })
