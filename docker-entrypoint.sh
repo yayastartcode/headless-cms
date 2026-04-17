@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+echo "Running database migrations..."
+npx tsx server/db/migrate.ts
+
+echo "Starting Nuxt server..."
+exec node .output/server/index.mjs
